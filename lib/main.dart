@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'location_service.dart';
 import 'address_bottom_sheet.dart';
 

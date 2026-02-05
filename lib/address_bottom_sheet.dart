@@ -16,13 +16,18 @@ class _AddressBottomSheetState extends State<AddressBottomSheet> {
   final TextEditingController _controller = TextEditingController();
 
   // REPLACE WITH YOUR API KEY
-  final String _googleApikey = "AIzaSyD7KZ3dujsZuhVn8E0uagRyQ65_YvpGJcM";
+  // final String _googleApikey = "AIzaSyD7KZ3dujsZuhVn8E0uagRyQ65_YvpGJcM";
+  final String _googleApikey = "AIzaSyA_OGLbkpmvxMjjgie-FJMt4ikvJFlo2kI";
 
   @override
   Widget build(BuildContext context) {
     return Container(
       height: MediaQuery.of(context).size.height * 0.9,
-      padding: const EdgeInsets.all(16.0),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -30,28 +35,56 @@ class _AddressBottomSheetState extends State<AddressBottomSheet> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Text(
-                'Search for your delivery location',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                'Add Address',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 0.5,
+                ),
               ),
-              IconButton(
-                icon: const Icon(Icons.close),
-                onPressed: () => Navigator.pop(context),
+              InkWell(
+                onTap: () => Navigator.pop(context),
+                borderRadius: BorderRadius.circular(20),
+                child: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade100,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.close, size: 20),
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 24),
           GooglePlaceAutoCompleteTextField(
             textEditingController: _controller,
             googleAPIKey: _googleApikey,
             inputDecoration: InputDecoration(
               hintText: "Search for area, street name...",
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
+              hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 15),
+              filled: true,
+              fillColor: Colors.grey.shade50,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 14,
               ),
-              prefixIcon: const Icon(Icons.search),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: Colors.grey.shade200),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: Colors.grey.shade200),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: Colors.black87, width: 1.5),
+              ),
+              prefixIcon: Icon(Icons.search, color: Colors.grey.shade600),
             ),
             debounceTime: 800,
-            countries: const ["in"], // Optional: limit to India or others
+            countries: const ["in"],
             isLatLngRequired: true,
             getPlaceDetailWithLatLng: (Prediction prediction) {
               if (prediction.lat != null && prediction.lng != null) {
@@ -70,37 +103,103 @@ class _AddressBottomSheetState extends State<AddressBottomSheet> {
             },
             itemBuilder: (context, index, Prediction prediction) {
               return Container(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 12,
+                  horizontal: 4,
+                ),
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(color: Colors.grey.shade100),
+                  ),
+                ),
                 child: Row(
                   children: [
-                    const Icon(Icons.location_on_outlined, color: Colors.grey),
-                    const SizedBox(width: 7),
-                    Expanded(child: Text(prediction.description ?? "")),
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade100,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.location_on_outlined,
+                        color: Colors.black54,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            prediction.description ?? "",
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: Colors.black87,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               );
             },
-            // if we want to customize the separator
-            seperatedBuilder: const Divider(),
+            seperatedBuilder: const SizedBox(),
             isCrossBtnShown: true,
           ),
-          const SizedBox(height: 20),
-          ListTile(
-            leading: const Icon(Icons.my_location, color: Colors.green),
-            title: const Text(
-              "Use current location",
-              style: TextStyle(
-                color: Colors.green,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+          const SizedBox(height: 24),
+          InkWell(
             onTap: () async {
-              // Handle current location permission and fetching
-              // For simplicity, we can navigate to map with a default or 0,0 and let map handle it
-              // Or use permission handler here.
-              // Sending 0,0 signals to use current location in MapPicker
+              // Sending 0,0 signals to use current location logic in MapPicker
               _navigateToMap(0, 0, "");
             },
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                border: Border.all(
+                  color: const Color(0xFFE23744).withOpacity(0.3),
+                ), // Brand color border
+                borderRadius: BorderRadius.circular(12),
+                color: const Color(0xFFE23744).withOpacity(0.05),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.my_location, color: Color(0xFFE23744)),
+                  const SizedBox(width: 12),
+                  const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "Use current location",
+                        style: TextStyle(
+                          color: Color(0xFFE23744),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        "Using GPS",
+                        style: TextStyle(
+                          color: Color(0xFFE23744), // Slightly lighter?
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const Spacer(),
+                  const Icon(
+                    Icons.arrow_forward_ios,
+                    size: 16,
+                    color: Color(0xFFE23744),
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ),
